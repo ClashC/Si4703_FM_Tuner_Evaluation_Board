@@ -5,6 +5,7 @@
 #include "Menu.h"
 #include "Draw.h"
 #include "EIBI.h"
+#include "Storage.h"
 
 //
 // Bands Menu
@@ -119,9 +120,10 @@ static const char *menu[] =
 #define MENU_SLEEP        9
 #define MENU_SLEEPMODE    10
 #define MENU_LOADEIBI     11
-#define MENU_BLEMODE      14
-#define MENU_WIFIMODE     12
-#define MENU_ABOUT        13
+#define MENU_TIME         12
+#define MENU_WIFIMODE     13
+#define MENU_ABOUT        14
+#define MENU_BLEMODE      15
 
 
 int8_t settingsIdx = MENU_BRIGHTNESS;
@@ -140,7 +142,7 @@ static const char *settings[] =
   "Sleep",
   "Sleep Mode",
   "Load EiBi",
-//  "Bluetooth",
+  "Time",
   "Wi-Fi",
   "About",
 };
@@ -258,6 +260,17 @@ int getTotalBleModes() { return(ITEM_COUNT(bleModeDesc)); }
 uint8_t wifiModeIdx = NET_OFF;
 static const char *wifiModeDesc[] =
 { "Off", "AP Only", "AP+Connect", "Connect", "Sync Only" };
+
+//
+// Clock source menu
+//
+
+uint8_t clockSource = CLOCK_SRC_NTP;
+static const char *clockSourceDesc[] = { "NTP", "RDS", "Manual" };
+static uint8_t timeHours = 0;
+static uint8_t timeMinutes = 0;
+static uint8_t timePos = 0; // 0 - hours, 1 - minutes
+static bool editTime = false;
 
 //
 // Step Menu
@@ -628,6 +641,66 @@ static void clickWiFiMode(uint8_t mode, bool shortPress)
   netInit(mode);
 }
 
+static void doTime(int dir)
+{
+  if(editTime && clockSource == CLOCK_SRC_MANUAL)
+  {
+    if(timePos == 0)
+      timeHours = clamp_range(timeHours, dir, 0, 23);
+    else
+      timeMinutes = clamp_range(timeMinutes, dir, 0, 59);
+  }
+  else
+  {
+    uint8_t oldSource = clockSource;
+    clockSource = wrap_range(clockSource, dir, 0, LAST_ITEM(clockSourceDesc));
+    if(clockSource == CLOCK_SRC_MANUAL && oldSource != CLOCK_SRC_MANUAL)
+      clockReset();
+    if(clockSource != oldSource) prefsRequestSave(SAVE_SETTINGS);
+  }
+}
+
+static void clickTime(bool shortPress)
+{
+  if(clockSource != CLOCK_SRC_MANUAL)
+  {
+    if(!shortPress) currentCmd = CMD_NONE;
+    return;
+  }
+
+  if(!editTime)
+  {
+    if(shortPress)
+    {
+      if(!clockGetHM(&timeHours, &timeMinutes))
+        timeHours = timeMinutes = 0;
+      timePos = 0;
+      editTime = true;
+    }
+    else
+      currentCmd = CMD_NONE;
+    return;
+  }
+
+  if(shortPress)
+  {
+    if(timePos == 0)
+      timePos = 1;
+    else
+    {
+      clockSet(timeHours, timeMinutes);
+      prefsRequestSave(SAVE_SETTINGS);
+      editTime = false;
+      currentCmd = CMD_NONE;
+    }
+  }
+  else
+  {
+    editTime = false;
+    currentCmd = CMD_NONE;
+  }
+}
+
 static void doRDSMode(int dir)
 {
   rdsModeIdx = wrap_range(rdsModeIdx, dir, 0, LAST_ITEM(rdsMode));
@@ -896,6 +969,7 @@ static void clickSettings(int cmd, bool shortPress)
     case MENU_UTCOFFSET:  currentCmd = CMD_UTCOFFSET; break;
     case MENU_BLEMODE:    currentCmd = CMD_BLEMODE;   break;
     case MENU_WIFIMODE:   currentCmd = CMD_WIFIMODE;  break;
+    case MENU_TIME:       currentCmd = CMD_TIME;      break;
     case MENU_FM_REGION:
       // Only in FM mode
       if(currentMode==FM) currentCmd = CMD_FM_REGION;
@@ -940,6 +1014,7 @@ bool doSideBar(uint16_t cmd, int dir)
     case CMD_ZOOM:      doZoom(dir);break;
     case CMD_SCROLL:    doScrollDir(dir);break;
     case CMD_UTCOFFSET: doUTCOffset(scrollDirection * dir);break;
+    case CMD_TIME:      doTime(scrollDirection * dir);break;
     case CMD_SQUELCH:   doSquelch(dir);break;
     case CMD_ABOUT:     doAbout(dir);break;
     default:            return(false);
@@ -961,6 +1036,7 @@ bool clickHandler(uint16_t cmd, bool shortPress)
     case CMD_SQUELCH:  clickSquelch(shortPress);break;
     case CMD_SEEK:     clickSeek(shortPress);break;
     case CMD_SCAN:     clickScan(shortPress);break;
+    case CMD_TIME:     clickTime(shortPress);break;
     case CMD_FREQ:     return(clickFreq(shortPress));
     default:           return(false);
   }
@@ -1225,7 +1301,7 @@ static void drawSleepMode(int x, int y, int sx)
 
 static void drawBleMode(int x, int y, int sx)
 {
-  drawCommon(settings[MENU_BLEMODE], x, y, sx, true);
+  drawCommon("Bluetooth", x, y, sx, true);
 
   int count = ITEM_COUNT(bleModeDesc);
   for(int i=-2 ; i<3 ; i++)
@@ -1244,6 +1320,34 @@ static void drawBleMode(int x, int y, int sx)
 
     spr.setTextDatum(MC_DATUM);
     spr.drawString(bleModeDesc[abs((bleModeIdx+count+i)%count)], 40+x+(sx/2), 64+y+(i*16), 2);
+  }
+}
+
+static void drawTime(int x, int y, int sx)
+{
+  drawCommon(settings[MENU_TIME], x, y, sx, true);
+  spr.setTextDatum(MC_DATUM);
+
+  if(clockSource != CLOCK_SRC_MANUAL || !editTime)
+  {
+    drawZoomedMenu(clockSourceDesc[clockSource]);
+  }
+  else
+  {
+    int cx = 40+x+(sx/2);
+    spr.setTextDatum(MR_DATUM);
+    spr.setTextColor(timePos==0?TH.menu_hl_text:TH.menu_param,
+                     timePos==0?TH.menu_hl_bg:TH.menu_bg);
+    spr.drawNumber(timeHours, cx-8, 60+y, 4);
+
+    spr.setTextDatum(MC_DATUM);
+    spr.setTextColor(TH.menu_param, TH.menu_bg);
+    spr.drawString(":", cx, 60+y, 4);
+
+    spr.setTextDatum(ML_DATUM);
+    spr.setTextColor(timePos==1?TH.menu_hl_text:TH.menu_param,
+                     timePos==1?TH.menu_hl_bg:TH.menu_bg);
+    spr.drawNumber(timeMinutes, cx+8, 60+y, 4);
   }
 }
 
@@ -1659,6 +1763,7 @@ void drawSideBar(uint16_t cmd, int x, int y, int sx)
     case CMD_ZOOM:      drawZoom(x, y, sx);      break;
     case CMD_SCROLL:    drawScrollDir(x, y, sx); break;
     case CMD_UTCOFFSET: drawUTCOffset(x, y, sx); break;
+    case CMD_TIME:      drawTime(x, y, sx);      break;
     case CMD_SQUELCH:   drawSquelch(x, y, sx);   break;
     default:            drawInfo(x, y, sx);      break;
   }

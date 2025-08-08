@@ -15,7 +15,7 @@
 #define AUTHORS_LINE4  "Marat Fayzullin"
 
 #define VER_APP        230  // Firmware version
-#define VER_SETTINGS   71   // Settings version
+#define VER_SETTINGS   72   // Settings version
 #define VER_MEMORIES   71   // Memories version
 #define VER_BANDS      71   // Bands version
 
@@ -73,6 +73,11 @@
 // Bluetooth modes
 #define BLE_OFF        0 // Bluetooth is disabled
 #define BLE_BLUEFRUIT  1 // Bluefruit Connect app mode
+
+// Clock sources
+#define CLOCK_SRC_NTP    0
+#define CLOCK_SRC_RDS    1
+#define CLOCK_SRC_MANUAL 2
 
 //
 // Data Types
@@ -160,6 +165,7 @@ extern uint8_t rdsModeIdx;
 extern uint8_t bleModeIdx;
 extern uint8_t wifiModeIdx;
 extern uint8_t FmRegionIdx;
+extern uint8_t clockSource;
 
 extern int8_t agcIdx;
 extern int8_t agcNdx;
