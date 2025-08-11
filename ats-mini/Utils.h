@@ -34,6 +34,8 @@ void clockRefreshTime();
 void wakeTimerSet(WakeTimer *timer, uint8_t hours, uint8_t minutes);
 void wakeTimerClear(WakeTimer *timer);
 bool checkWakeTimers();
+bool timer1Active();
+bool timer2Active();
 
 // Check if given memory entry belongs to a band
 bool isMemoryInBand(const Band *band, const Memory *memory);
