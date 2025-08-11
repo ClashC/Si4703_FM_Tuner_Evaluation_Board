@@ -327,6 +327,40 @@ bool clockTickTime()
   return(false);
 }
 
+void wakeTimerSet(WakeTimer *timer, uint8_t hours, uint8_t minutes)
+{
+  timer->hours   = hours % 24;
+  timer->minutes = minutes % 60;
+  timer->active  = true;
+}
+
+void wakeTimerClear(WakeTimer *timer)
+{
+  timer->active = false;
+}
+
+bool checkWakeTimers()
+{
+  uint8_t hours, minutes;
+  if(!clockGetHM(&hours, &minutes)) return(false);
+
+  bool result = false;
+
+  if(timer1.active && timer1.hours == hours && timer1.minutes == minutes)
+  {
+    timer1.active = false;
+    result = true;
+  }
+
+  if(timer2.active && timer2.hours == hours && timer2.minutes == minutes)
+  {
+    timer2.active = false;
+    result = true;
+  }
+
+  return(result);
+}
+
 //
 // Placeholder timer state functions
 //

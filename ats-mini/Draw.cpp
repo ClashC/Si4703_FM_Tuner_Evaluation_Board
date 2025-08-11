@@ -421,11 +421,33 @@ void drawScanGraphs(uint32_t freq)
 }
 
 //
+// Draw standby clock when the device is sleeping
+//
+void drawStandbyClock()
+{
+  spr.fillSprite(TH.bg);
+
+  const char *clock = clockGet();
+  if(clock)
+  {
+    spr.setTextDatum(MC_DATUM);
+    spr.setTextColor(TH.freq_text, TH.bg);
+    spr.drawString(clock, 160, 120, 7);
+  }
+
+  spr.pushSprite(0, 0);
+}
+
+//
 // Draw screen according to given command
 //
 void drawScreen(const char *statusLine1, const char *statusLine2)
 {
-  if(sleepOn()) return;
+  if(sleepOn())
+  {
+    drawStandbyClock();
+    return;
+  }
 
   // Clear screen buffer
   spr.fillSprite(TH.bg);
