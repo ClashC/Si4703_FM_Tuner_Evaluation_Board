@@ -120,6 +120,13 @@ typedef struct
   const char* desc;
 } FMRegion;
 
+typedef struct
+{
+  uint8_t hours;    // Wakeup hours
+  uint8_t minutes;  // Wakeup minutes
+  bool    active;   // TRUE if the timer is active
+} WakeTimer; // Basic daily wake-up timer
+
 //
 // Global Variables
 //
@@ -160,6 +167,9 @@ extern uint8_t rdsModeIdx;
 extern uint8_t bleModeIdx;
 extern uint8_t wifiModeIdx;
 extern uint8_t FmRegionIdx;
+
+extern WakeTimer timer1;
+extern WakeTimer timer2;
 
 extern int8_t agcIdx;
 extern int8_t agcNdx;
