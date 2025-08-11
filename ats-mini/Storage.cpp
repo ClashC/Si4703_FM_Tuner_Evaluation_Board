@@ -190,6 +190,12 @@ void prefsSave(uint32_t items)
     prefs.putUChar("FmRegion",    FmRegionIdx);    // FM region
     prefs.putUChar("UILayout",    uiLayoutIdx);    // UI Layout
     prefs.putUChar("BLEMode",     bleModeIdx);     // Bluetooth mode
+    prefs.putBool("T1Active",     timer1.active);  // Timer1 active
+    prefs.putUChar("T1Hours",     timer1.hours);   // Timer1 hours
+    prefs.putUChar("T1Minutes",   timer1.minutes); // Timer1 minutes
+    prefs.putBool("T2Active",     timer2.active);  // Timer2 active
+    prefs.putUChar("T2Hours",     timer2.hours);   // Timer2 hours
+    prefs.putUChar("T2Minutes",   timer2.minutes); // Timer2 minutes
 
     // Done with global settings
     prefs.end();
@@ -263,6 +269,12 @@ bool prefsLoad(uint32_t items)
     FmRegionIdx    = prefs.getUChar("FmRegion", FmRegionIdx);   // FM region
     uiLayoutIdx    = prefs.getUChar("UILayout", uiLayoutIdx);   // UI Layout
     bleModeIdx     = prefs.getUChar("BLEMode", bleModeIdx);     // Bluetooth mode
+    timer1.active  = prefs.getBool("T1Active", timer1.active);   // Timer1 active
+    timer1.hours   = prefs.getUChar("T1Hours", timer1.hours);    // Timer1 hours
+    timer1.minutes = prefs.getUChar("T1Minutes", timer1.minutes); // Timer1 minutes
+    timer2.active  = prefs.getBool("T2Active", timer2.active);   // Timer2 active
+    timer2.hours   = prefs.getUChar("T2Hours", timer2.hours);    // Timer2 hours
+    timer2.minutes = prefs.getUChar("T2Minutes", timer2.minutes); // Timer2 minutes
 
     // Done with global settings
     prefs.end();
