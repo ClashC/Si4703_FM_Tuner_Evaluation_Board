@@ -172,6 +172,7 @@ void prefsSave(uint32_t items)
 
     // Save additional global settings
     prefs.putUShort("Brightness", currentBrt);     // Brightness
+    prefs.putUShort("StandbyBrt", standbyBrt);     // Standby brightness
     prefs.putUChar("FmAGC",       FmAgcIdx);       // FM AGC/ATTN
     prefs.putUChar("AmAGC",       AmAgcIdx);       // AM AGC/ATTN
     prefs.putUChar("SsbAGC",      SsbAgcIdx);      // SSB AGC/ATTN
@@ -245,6 +246,7 @@ bool prefsLoad(uint32_t items)
     bandIdx        = prefs.getUChar("Band", bandIdx);           // Current band
     wifiModeIdx    = prefs.getUChar("WiFiMode", wifiModeIdx);   // WiFi connection mode
     currentBrt     = prefs.getUShort("Brightness", currentBrt); // Brightness
+    standbyBrt     = prefs.getUShort("StandbyBrt", standbyBrt); // Standby brightness
     FmAgcIdx       = prefs.getUChar("FmAGC", FmAgcIdx);         // FM AGC/ATTN
     AmAgcIdx       = prefs.getUChar("AmAGC", AmAgcIdx);         // AM AGC/ATTN
     SsbAgcIdx      = prefs.getUChar("SsbAGC", SsbAgcIdx);       // SSB AGC/ATTN

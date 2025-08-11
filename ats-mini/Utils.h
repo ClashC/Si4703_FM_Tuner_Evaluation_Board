@@ -30,6 +30,9 @@ void clockReset();
 bool clockTickTime();
 void clockRefreshTime();
 
+bool timer1Active();
+bool timer2Active();
+
 // Check if given memory entry belongs to a band
 bool isMemoryInBand(const Band *band, const Memory *memory);
 

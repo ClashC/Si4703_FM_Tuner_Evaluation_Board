@@ -71,6 +71,7 @@ bool squelchCutoff = false;             // True if the Squelch cutoff is in effe
 uint8_t FmRegionIdx = 0;                // FM Region
 
 uint16_t currentBrt = 130;              // Display brightness, range = 10 to 255 in steps of 5
+uint16_t standbyBrt = 20;               // Standby display brightness
 uint16_t currentSleep = DEFAULT_SLEEP;  // Display sleep timeout, range = 0 to 255 in steps of 5
 long elapsedSleep = millis();           // Display sleep timer
 bool zoomMenu = false;                  // Display zoomed menu item
@@ -686,6 +687,36 @@ void loop()
   bool needRedraw = false;
 
   ButtonTracker::State pb1st = pb1.update(digitalRead(ENCODER_PUSH_BUTTON) == LOW);
+
+  static bool standbyShown = false;
+  if(sleepOn())
+  {
+    if(pb1st.isLongPressed)
+    {
+      sleepOn(false);
+      standbyShown = false;
+    }
+    else
+    {
+      if(!standbyShown)
+      {
+        drawStandbyClock();
+        standbyShown = true;
+      }
+      else if(clockTickTime())
+      {
+        drawStandbyClock();
+      }
+      delay(5);
+      return;
+    }
+  }
+  else if(standbyShown)
+  {
+    ledcWrite(PIN_LCD_BL, currentBrt);
+    drawScreen();
+    standbyShown = false;
+  }
 
 #ifndef DISABLE_REMOTE
   // Periodically print status to serial

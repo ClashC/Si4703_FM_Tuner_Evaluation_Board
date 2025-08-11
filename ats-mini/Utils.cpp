@@ -149,11 +149,18 @@ bool sleepOn(int x)
   if((x==1) && !sleep_on)
   {
     sleep_on = true;
-    ledcWrite(PIN_LCD_BL, 0);
-    spr.fillSprite(TFT_BLACK);
-    spr.pushSprite(0, 0);
-    tft.writecommand(ST7789_DISPOFF);
-    tft.writecommand(ST7789_SLPIN);
+    if(sleepModeIdx == SLEEP_LIGHT)
+    {
+      ledcWrite(PIN_LCD_BL, 0);
+      spr.fillSprite(TFT_BLACK);
+      spr.pushSprite(0, 0);
+      tft.writecommand(ST7789_DISPOFF);
+      tft.writecommand(ST7789_SLPIN);
+    }
+    else
+    {
+      ledcWrite(PIN_LCD_BL, standbyBrt);
+    }
 
     // Wait till the button is released to prevent immediate wakeup
     while(pb1.update(digitalRead(ENCODER_PUSH_BUTTON) == LOW).isPressed)
@@ -317,6 +324,19 @@ bool clockTickTime()
   }
 
   // No screen update
+  return(false);
+}
+
+//
+// Placeholder timer state functions
+//
+bool timer1Active()
+{
+  return(false);
+}
+
+bool timer2Active()
+{
   return(false);
 }
 

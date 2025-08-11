@@ -4,6 +4,7 @@
 #include "Utils.h"
 #include "Menu.h"
 #include "Draw.h"
+#include "SevenSeg_32.h"
 
 //
 // Draw preferences write indicator
@@ -456,4 +457,31 @@ void drawScreen(const char *statusLine1, const char *statusLine2)
   // No hold off
   spr.pushSprite(0, 0);
 #endif
+}
+
+//
+// Draw standby clock screen
+//
+void drawStandbyClock()
+{
+  const char *clk = clockGet();
+  if(!clk) return;
+
+  // Clear screen and prepare font
+  spr.fillSprite(TH.bg);
+  spr.setTextDatum(MC_DATUM);
+  spr.setTextColor(TH.text, TH.bg);
+  spr.setFreeFont(&SevenSeg_32);
+
+  // Draw time centered on the display
+  spr.drawString(clk, 160, 85);
+
+  // Show timer indicators if timers are active
+  spr.setFreeFont(NULL);
+  spr.setTextFont(2);
+  spr.setTextDatum(TL_DATUM);
+  if(timer1Active()) spr.drawString("T1", 4, 4);
+  if(timer2Active()) spr.drawString("T2", 292, 4);
+
+  spr.pushSprite(0, 0);
 }
