@@ -200,11 +200,11 @@ static bool showRdsPiCode(uint16_t rdsPiCode)
 
 static bool showRdsTime(const char *rdsTime)
 {
-  // If NTP time available, do not use RDS time
-  if(!rdsTime || ntpIsAvailable()) return(false);
+  // Only use RDS time if selected and NTP is not available
+  if(!rdsTime || clockSource != CLOCK_SRC_RDS || ntpIsAvailable()) return(false);
 
-  // The standard RDS time format is ìHH:MMî.
-  // or sometimes more complex like ìDD.MM.YY,HH:MMî.
+  // The standard RDS time format is ‚ÄúHH:MM‚Äù.
+  // or sometimes more complex like ‚ÄúDD.MM.YY,HH:MM‚Äù.
   const char *timeField = strstr(rdsTime, ":");
 
   // If we find a valid time format...
