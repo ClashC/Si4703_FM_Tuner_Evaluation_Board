@@ -155,6 +155,7 @@ extern int16_t currentBFO;
 extern uint8_t currentMode;
 extern uint16_t currentCmd;
 extern uint16_t currentBrt;
+extern uint16_t standbyBrightness;
 extern uint16_t standbyBrt;
 extern uint16_t standbyBrightness;
 extern uint16_t currentSleep;

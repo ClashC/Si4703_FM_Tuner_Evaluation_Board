@@ -71,6 +71,7 @@ bool squelchCutoff = false;             // True if the Squelch cutoff is in effe
 uint8_t FmRegionIdx = 0;                // FM Region
 
 uint16_t currentBrt = 130;              // Display brightness, range = 10 to 255 in steps of 5
+uint16_t standbyBrightness = 0;         // Standby display brightness
 uint16_t standbyBrt = 20;               // Standby display brightness
 uint16_t currentSleep = DEFAULT_SLEEP;  // Display sleep timeout, range = 0 to 255 in steps of 5
 long elapsedSleep = millis();           // Display sleep timer
