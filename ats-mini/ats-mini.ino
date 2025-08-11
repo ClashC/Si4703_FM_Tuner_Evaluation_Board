@@ -75,6 +75,8 @@ uint16_t currentSleep = DEFAULT_SLEEP;  // Display sleep timeout, range = 0 to 2
 long elapsedSleep = millis();           // Display sleep timer
 bool zoomMenu = false;                  // Display zoomed menu item
 int8_t scrollDirection = 1;             // Menu scroll direction
+WakeTimer timer1 = {0, 0, false};
+WakeTimer timer2 = {0, 0, false};
 
 // Background screen refresh
 uint32_t background_timer = millis();   // Background screen refresh timer.
@@ -926,6 +928,15 @@ void loop()
 
   // Run clock
   needRedraw |= clockTickTime();
+
+  if(checkWakeTimers())
+  {
+    sleepOn(false);
+    rx.setVolume(volume);
+    currentTime = millis();
+    elapsedSleep = elapsedCommand = currentTime;
+    needRedraw = true;
+  }
 
   // Periodically refresh the main screen
   // This covers the case where there is nothing else triggering a refresh
