@@ -121,11 +121,12 @@ static const char *menu[] =
 #define MENU_SLEEP 10
 #define MENU_SLEEPMODE 11
 #define MENU_LOADEIBI 12
-#define MENU_TIME 13
-#define MENU_WIFIMODE 14
-#define MENU_ABOUT 15
-#define MENU_BLEMODE 16
-#define MENU_STANDBY_CLOCK 17
+#define MENU_CLOCKSRC 13
+#define MENU_SETTIME 14
+#define MENU_WIFIMODE 15
+#define MENU_ABOUT 16
+#define MENU_BLEMODE 17
+#define MENU_STANDBY_CLOCK 18
 
 int8_t settingsIdx = MENU_BRIGHTNESS;
 
@@ -144,12 +145,13 @@ static const char *settings[] =
         "Sleep",
         "Sleep Mode",
         "Load EiBi",
-        "Time",
+        "Clock Source",
+        "Set Time",
         "Wi-Fi",
         "About",
         "BLE Mode",
         "Standby Clock",
-};
+    };
 
 //
 // FM Region Menu
@@ -644,26 +646,32 @@ static void clickStandbyClock(bool shortPress) {
     currentCmd = CMD_NONE;
 }
 
-static void doTime(int dir) {
+static void doClockSource(int dir) {
+  uint8_t oldSource = clockSource;
+  clockSource = wrap_range(clockSource, dir, 0, LAST_ITEM(clockSourceDesc));
+  if (clockSource == CLOCK_SRC_MANUAL && oldSource != CLOCK_SRC_MANUAL)
+    clockReset();
+  if (clockSource != oldSource)
+    prefsRequestSave(SAVE_SETTINGS);
+}
+
+static void doSetTime(int dir) {
   if (editTime && clockSource == CLOCK_SRC_MANUAL) {
     if (timePos == 0)
       timeHours = clamp_range(timeHours, dir, 0, 23);
     else
       timeMinutes = clamp_range(timeMinutes, dir, 0, 59);
-  } else {
-    uint8_t oldSource = clockSource;
-    clockSource = wrap_range(clockSource, dir, 0, LAST_ITEM(clockSourceDesc));
-    if (clockSource == CLOCK_SRC_MANUAL && oldSource != CLOCK_SRC_MANUAL)
-      clockReset();
-    if (clockSource != oldSource)
-      prefsRequestSave(SAVE_SETTINGS);
   }
 }
 
-static void clickTime(bool shortPress) {
+static void clickSetTime(bool shortPress) {
   if (clockSource != CLOCK_SRC_MANUAL) {
-    if (!shortPress)
+    if (shortPress) {
+      settingsIdx = MENU_CLOCKSRC;
+      currentCmd = CMD_CLOCKSRC;
+    } else {
       currentCmd = CMD_NONE;
+    }
     return;
   }
 
@@ -673,8 +681,9 @@ static void clickTime(bool shortPress) {
         timeHours = timeMinutes = 0;
       timePos = 0;
       editTime = true;
-    } else
+    } else {
       currentCmd = CMD_NONE;
+    }
     return;
   }
 
@@ -998,8 +1007,11 @@ static void clickSettings(int cmd, bool shortPress) {
   case MENU_WIFIMODE:
     currentCmd = CMD_WIFIMODE;
     break;
-  case MENU_TIME:
-    currentCmd = CMD_TIME;
+  case MENU_CLOCKSRC:
+    currentCmd = CMD_CLOCKSRC;
+    break;
+  case MENU_SETTIME:
+    currentCmd = CMD_SETTIME;
     break;
   case MENU_STANDBY_CLOCK:
     currentCmd = CMD_STANDBY_CLOCK;
@@ -1104,8 +1116,11 @@ bool doSideBar(uint16_t cmd, int dir) {
   case CMD_UTCOFFSET:
     doUTCOffset(scrollDirection * dir);
     break;
-  case CMD_TIME:
-    doTime(scrollDirection * dir);
+  case CMD_CLOCKSRC:
+    doClockSource(scrollDirection * dir);
+    break;
+  case CMD_SETTIME:
+    doSetTime(scrollDirection * dir);
     break;
   case CMD_SQUELCH:
     doSquelch(dir);
@@ -1147,8 +1162,8 @@ bool clickHandler(uint16_t cmd, bool shortPress) {
   case CMD_SCAN:
     clickScan(shortPress);
     break;
-  case CMD_TIME:
-    clickTime(shortPress);
+  case CMD_SETTIME:
+    clickSetTime(shortPress);
     break;
   case CMD_STANDBY_CLOCK:
     clickStandbyClock(shortPress);
@@ -1420,28 +1435,39 @@ static void drawBleMode(int x, int y, int sx) {
   }
 }
 
-static void drawTime(int x, int y, int sx) {
-  drawCommon(settings[MENU_TIME], x, y, sx, true);
+static void drawClockSource(int x, int y, int sx) {
+  drawCommon(settings[MENU_CLOCKSRC], x, y, sx, true);
+  spr.setTextDatum(MC_DATUM);
+  drawZoomedMenu(clockSourceDesc[clockSource]);
+}
+
+static void drawSetTime(int x, int y, int sx) {
+  drawCommon(settings[MENU_SETTIME], x, y, sx, true);
   spr.setTextDatum(MC_DATUM);
 
-  if (clockSource != CLOCK_SRC_MANUAL || !editTime) {
-    drawZoomedMenu(clockSourceDesc[clockSource]);
+  int cx = 40 + x + (sx / 2);
+  uint8_t h, m;
+  if (editTime) {
+    h = timeHours;
+    m = timeMinutes;
   } else {
-    int cx = 40 + x + (sx / 2);
-    spr.setTextDatum(MR_DATUM);
-    spr.setTextColor(timePos == 0 ? TH.menu_hl_text : TH.menu_param,
-                     timePos == 0 ? TH.menu_hl_bg : TH.menu_bg);
-    spr.drawNumber(timeHours, cx - 8, 60 + y, 4);
-
-    spr.setTextDatum(MC_DATUM);
-    spr.setTextColor(TH.menu_param, TH.menu_bg);
-    spr.drawString(":", cx, 60 + y, 4);
-
-    spr.setTextDatum(ML_DATUM);
-    spr.setTextColor(timePos == 1 ? TH.menu_hl_text : TH.menu_param,
-                     timePos == 1 ? TH.menu_hl_bg : TH.menu_bg);
-    spr.drawNumber(timeMinutes, cx + 8, 60 + y, 4);
+    if (!clockGetHM(&h, &m))
+      h = m = 0;
   }
+
+  spr.setTextDatum(MR_DATUM);
+  spr.setTextColor(editTime && timePos == 0 ? TH.menu_hl_text : TH.menu_param,
+                   editTime && timePos == 0 ? TH.menu_hl_bg : TH.menu_bg);
+  spr.drawNumber(h, cx - 8, 60 + y, 4);
+
+  spr.setTextDatum(MC_DATUM);
+  spr.setTextColor(TH.menu_param, TH.menu_bg);
+  spr.drawString(":", cx, 60 + y, 4);
+
+  spr.setTextDatum(ML_DATUM);
+  spr.setTextColor(editTime && timePos == 1 ? TH.menu_hl_text : TH.menu_param,
+                   editTime && timePos == 1 ? TH.menu_hl_bg : TH.menu_bg);
+  spr.drawNumber(m, cx + 8, 60 + y, 4);
 }
 
 static void drawWiFiMode(int x, int y, int sx) {
@@ -1884,8 +1910,11 @@ void drawSideBar(uint16_t cmd, int x, int y, int sx) {
   case CMD_UTCOFFSET:
     drawUTCOffset(x, y, sx);
     break;
-  case CMD_TIME:
-    drawTime(x, y, sx);
+  case CMD_CLOCKSRC:
+    drawClockSource(x, y, sx);
+    break;
+  case CMD_SETTIME:
+    drawSetTime(x, y, sx);
     break;
   case CMD_SQUELCH:
     drawSquelch(x, y, sx);
