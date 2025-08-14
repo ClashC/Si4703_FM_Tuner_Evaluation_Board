@@ -110,22 +110,23 @@ static const char *menu[] =
 
 #define MENU_BRIGHTNESS 0
 #define MENU_STANDBY_BRIGHTNESS 1
-#define MENU_CALIBRATION 2
-#define MENU_RDS 3
-#define MENU_UTCOFFSET 4
-#define MENU_FM_REGION 5
-#define MENU_THEME 6
-#define MENU_UI 7
-#define MENU_ZOOM 8
-#define MENU_SCROLL 9
-#define MENU_SLEEP 10
-#define MENU_SLEEPMODE 11
-#define MENU_LOADEIBI 12
-#define MENU_CLOCKSRC 13
-#define MENU_SETTIME 14
-#define MENU_WIFIMODE 15
-#define MENU_ABOUT 16
-#define MENU_BLEMODE 17
+#define MENU_STANDBY_COLOR 2
+#define MENU_CALIBRATION 3
+#define MENU_RDS 4
+#define MENU_UTCOFFSET 5
+#define MENU_FM_REGION 6
+#define MENU_THEME 7
+#define MENU_UI 8
+#define MENU_ZOOM 9
+#define MENU_SCROLL 10
+#define MENU_SLEEP 11
+#define MENU_SLEEPMODE 12
+#define MENU_LOADEIBI 13
+#define MENU_CLOCKSRC 14
+#define MENU_SETTIME 15
+#define MENU_WIFIMODE 16
+#define MENU_ABOUT 17
+#define MENU_BLEMODE 18
 
 int8_t settingsIdx = MENU_BRIGHTNESS;
 
@@ -133,6 +134,7 @@ static const char *settings[] =
     {
         "Brightness",
         "Standby Brt.",
+        "Standby Color",
         "Calibration",
         "RDS",
         "UTC Offset",
@@ -608,6 +610,10 @@ void doStandbyBrt(int dir) {
     ledcWrite(PIN_LCD_BL, standbyBrt);
 }
 
+void doStandbyColor(int dir) {
+  standbyColorIdx = wrap_range(standbyColorIdx, dir, 0, LAST_ITEM(standbyColors));
+}
+
 static void doSleep(int dir) {
   currentSleep = clamp_range(currentSleep, 5 * dir, 0, 255);
 }
@@ -960,6 +966,9 @@ static void clickSettings(int cmd, bool shortPress) {
   case MENU_STANDBY_BRIGHTNESS:
     currentCmd = CMD_STANDBY_BRT;
     break;
+  case MENU_STANDBY_COLOR:
+    currentCmd = CMD_STANDBY_COLOR;
+    break;
   case MENU_CALIBRATION:
     if (isSSB())
       currentCmd = CMD_CAL;
@@ -1060,6 +1069,9 @@ bool doSideBar(uint16_t cmd, int dir) {
     break;
   case CMD_STANDBY_BRT:
     doStandbyBrt(dir);
+    break;
+  case CMD_STANDBY_COLOR:
+    doStandbyColor(dir);
     break;
   case CMD_CAL:
     doCal(dir);
@@ -1697,6 +1709,17 @@ static void drawStandbyBrt(int x, int y, int sx) {
   spr.drawNumber(standbyBrt, 40 + x + (sx / 2), 60 + y, 4);
 }
 
+static void drawStandbyColor(int x, int y, int sx) {
+  drawCommon(settings[MENU_STANDBY_COLOR], x, y, sx);
+  drawZoomedMenu(settings[MENU_STANDBY_COLOR]);
+  spr.setTextDatum(MC_DATUM);
+
+  spr.setTextColor(TH.menu_param, TH.menu_bg);
+  spr.drawNumber(standbyColorIdx, 40 + x + (sx / 2), 60 + y, 4);
+  spr.fillRect(40 + x + (sx / 2) - 20, 80 + y, 40, 20, standbyColors[standbyColorIdx]);
+  spr.drawRect(40 + x + (sx / 2) - 20, 80 + y, 40, 20, TH.menu_border);
+}
+
 static void drawSleep(int x, int y, int sx) {
   drawCommon(settings[MENU_SLEEP], x, y, sx);
   drawZoomedMenu(settings[MENU_SLEEP]);
@@ -1848,6 +1871,9 @@ void drawSideBar(uint16_t cmd, int x, int y, int sx) {
     break;
   case CMD_STANDBY_BRT:
     drawStandbyBrt(x, y, sx);
+    break;
+  case CMD_STANDBY_COLOR:
+    drawStandbyColor(x, y, sx);
     break;
   case CMD_RDS:
     drawRDSMode(x, y, sx);

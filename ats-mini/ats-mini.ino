@@ -72,6 +72,12 @@ uint8_t FmRegionIdx = 0;         // FM Region
 
 uint16_t currentBrt = 130;             // Display brightness, range = 10 to 255 in steps of 5
 uint16_t standbyBrt = 20;              // Standby display brightness
+const uint16_t standbyColors[16] = {
+    TFT_BLACK, TFT_NAVY, TFT_DARKGREEN, TFT_DARKCYAN,
+    TFT_MAROON, TFT_PURPLE, TFT_OLIVE, TFT_LIGHTGREY,
+    TFT_DARKGREY, TFT_BLUE, TFT_GREEN, TFT_CYAN,
+    TFT_RED, TFT_MAGENTA, TFT_YELLOW, TFT_WHITE};
+uint8_t standbyColorIdx = 15;          // Standby clock color (default: white)
 uint16_t currentSleep = DEFAULT_SLEEP; // Display sleep timeout, range = 0 to 255 in steps of 5
 long elapsedSleep = millis();          // Display sleep timer
 bool zoomMenu = false;                 // Display zoomed menu item

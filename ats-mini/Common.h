@@ -156,6 +156,8 @@ extern uint8_t currentMode;
 extern uint16_t currentCmd;
 extern uint16_t currentBrt;
 extern uint16_t standbyBrt;
+extern const uint16_t standbyColors[16];
+extern uint8_t standbyColorIdx;
 extern uint16_t currentSleep;
 extern uint8_t sleepModeIdx;
 extern bool zoomMenu;

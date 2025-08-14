@@ -565,7 +565,7 @@ void drawStandbyClock()
 
   // Clear screen and draw time
   spr.fillSprite(TH.bg);
-  draw7SegTime(clk, spr.width()/2, spr.height()/2, TH.text);
+  draw7SegTime(clk, spr.width()/2, spr.height()/2, standbyColors[standbyColorIdx]);
 
   // Show timer indicators if timers are active
   spr.setTextFont(2);

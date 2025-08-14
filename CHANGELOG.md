@@ -9,6 +9,7 @@ The user manual is available at <https://esp32-si4732.github.io/ats-mini/manual.
 ### Added
 
 - Dedicated clock sleep mode that mutes audio and displays the time during standby.
+- Option to select standby clock color.
 
 ### Removed
 
