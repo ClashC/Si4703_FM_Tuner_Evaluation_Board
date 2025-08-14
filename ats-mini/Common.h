@@ -181,9 +181,6 @@ extern uint8_t clockSource;
 extern WakeTimer timer1;
 extern WakeTimer timer2;
 
-extern WakeTimer timer1;
-extern WakeTimer timer2;
-
 extern int8_t agcIdx;
 extern int8_t agcNdx;
 extern int8_t softMuteMaxAttIdx;
