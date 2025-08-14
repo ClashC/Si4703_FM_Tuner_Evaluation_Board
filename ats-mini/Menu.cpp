@@ -127,6 +127,7 @@ static const char *menu[] =
 #define MENU_WIFIMODE 16
 #define MENU_ABOUT 17
 #define MENU_BLEMODE 18
+#define MENU_ALARMSEL 19
 
 int8_t settingsIdx = MENU_BRIGHTNESS;
 
@@ -151,7 +152,8 @@ static const char *settings[] =
         "Wi-Fi",
         "About",
         "BLE Mode",
-    };
+        "Alarm",
+};
 
 //
 // FM Region Menu
@@ -209,6 +211,9 @@ uint8_t getRDSMode() { return (rdsMode[rdsModeIdx].mode); }
 uint8_t sleepModeIdx = SLEEP_LOCKED;
 static const char *sleepModeDesc[] =
     {"Locked", "Unlocked", "CPU Sleep", "Clock"};
+
+uint8_t alarmSelIdx = 0;
+static const char *alarmSelDesc[] = {"Off", "Timer1", "Timer2", "Both"};
 
 //
 // UTC Offset Menu
@@ -638,7 +643,6 @@ static void clickWiFiMode(uint8_t mode, bool shortPress) {
   netInit(mode);
 }
 
-
 static void doClockSource(int dir) {
   uint8_t oldSource = clockSource;
   clockSource = wrap_range(clockSource, dir, 0, LAST_ITEM(clockSourceDesc));
@@ -693,6 +697,19 @@ static void clickSetTime(bool shortPress) {
     editTime = false;
     currentCmd = CMD_NONE;
   }
+}
+
+static void doAlarmSel(int dir) {
+  alarmSelIdx = wrap_range(alarmSelIdx, dir, 0, LAST_ITEM(alarmSelDesc));
+}
+
+static void clickAlarmSel(bool shortPress) {
+  if (shortPress) {
+    timer1.active = alarmSelIdx & 0x01;
+    timer2.active = alarmSelIdx & 0x02;
+    prefsRequestSave(SAVE_SETTINGS);
+  }
+  currentCmd = CMD_NONE;
 }
 
 static void doRDSMode(int dir) {
@@ -1000,6 +1017,10 @@ static void clickSettings(int cmd, bool shortPress) {
   case MENU_BLEMODE:
     currentCmd = CMD_BLEMODE;
     break;
+  case MENU_ALARMSEL:
+    currentCmd = CMD_ALARMSEL;
+    alarmSelIdx = (timer1.active ? 1 : 0) | (timer2.active ? 2 : 0);
+    break;
   case MENU_WIFIMODE:
     currentCmd = CMD_WIFIMODE;
     break;
@@ -1100,6 +1121,9 @@ bool doSideBar(uint16_t cmd, int dir) {
   case CMD_WIFIMODE:
     doWiFiMode(scrollDirection * dir);
     break;
+  case CMD_ALARMSEL:
+    doAlarmSel(scrollDirection * dir);
+    break;
   case CMD_ZOOM:
     doZoom(dir);
     break;
@@ -1142,6 +1166,9 @@ bool clickHandler(uint16_t cmd, bool shortPress) {
     break;
   case CMD_WIFIMODE:
     clickWiFiMode(wifiModeIdx, shortPress);
+    break;
+  case CMD_ALARMSEL:
+    clickAlarmSel(shortPress);
     break;
   case CMD_VOLUME:
     clickVolume(shortPress);
@@ -1474,6 +1501,28 @@ static void drawWiFiMode(int x, int y, int sx) {
 
     spr.setTextDatum(MC_DATUM);
     spr.drawString(wifiModeDesc[abs((wifiModeIdx + count + i) % count)], 40 + x + (sx / 2), 64 + y + (i * 16), 2);
+  }
+}
+
+static void drawAlarmSel(int x, int y, int sx) {
+  drawCommon(settings[MENU_ALARMSEL], x, y, sx, true);
+
+  int count = ITEM_COUNT(alarmSelDesc);
+  for (int i = -2; i < 3; i++) {
+    if (i == 0) {
+      drawZoomedMenu(alarmSelDesc[abs((alarmSelIdx + count + i) % count)]);
+      spr.setTextColor(TH.menu_hl_text, TH.menu_hl_bg);
+    } else {
+      spr.setTextColor(TH.menu_item, TH.menu_bg);
+    }
+
+    // Prevent repeats for short menus
+    if (count < 5 && ((alarmSelIdx + i) < 0 || (alarmSelIdx + i) >= count)) {
+      continue;
+    }
+
+    spr.setTextDatum(MC_DATUM);
+    spr.drawString(alarmSelDesc[abs((alarmSelIdx + count + i) % count)], 40 + x + (sx / 2), 64 + y + (i * 16), 2);
   }
 }
 
@@ -1892,6 +1941,9 @@ void drawSideBar(uint16_t cmd, int x, int y, int sx) {
     break;
   case CMD_WIFIMODE:
     drawWiFiMode(x, y, sx);
+    break;
+  case CMD_ALARMSEL:
+    drawAlarmSel(x, y, sx);
     break;
   case CMD_ZOOM:
     drawZoom(x, y, sx);
