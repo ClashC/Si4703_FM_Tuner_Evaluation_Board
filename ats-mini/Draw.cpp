@@ -4,7 +4,7 @@
 #include "Utils.h"
 #include "Menu.h"
 #include "Draw.h"
-#include "SevenSeg_32.h"
+#include <ctype.h>
 
 //
 // Draw preferences write indicator
@@ -462,6 +462,99 @@ void drawScreen(const char *statusLine1, const char *statusLine2)
 #endif
 }
 
+// 7-segment digit bit masks (segments A-G)
+static const uint8_t sevenSegMap[10] =
+{
+  0x3F, // 0
+  0x06, // 1
+  0x5B, // 2
+  0x4F, // 3
+  0x66, // 4
+  0x6D, // 5
+  0x7D, // 6
+  0x07, // 7
+  0x7F, // 8
+  0x6F  // 9
+};
+
+static void drawHSeg(int x, int y, int len, int thick, uint16_t color)
+{
+  int diag = thick / 2;
+  spr.fillRect(x + diag, y, len - diag * 2, thick, color);
+  spr.fillTriangle(x, y + thick / 2, x + diag, y, x + diag, y + thick, color);
+  spr.fillTriangle(x + len, y + thick / 2, x + len - diag, y, x + len - diag, y + thick, color);
+}
+
+static void drawVSeg(int x, int y, int len, int thick, uint16_t color)
+{
+  int diag = thick / 2;
+  spr.fillRect(x, y + diag, thick, len - diag * 2, color);
+  spr.fillTriangle(x + thick / 2, y, x, y + diag, x + thick, y + diag, color);
+  spr.fillTriangle(x + thick / 2, y + len, x, y + len - diag, x + thick, y + len - diag, color);
+}
+
+static void draw7SegDigit(char c, int x, int y, uint16_t color)
+{
+  static const int segLen = 40;
+  static const int segThick = 10;
+  int digit = c - '0';
+  if(digit < 0 || digit > 9) return;
+  uint8_t m = sevenSegMap[digit];
+  if(m & 0x01) drawHSeg(x + segThick, y, segLen, segThick, color); // A
+  if(m & 0x02) drawVSeg(x + segThick + segLen, y + segThick, segLen, segThick, color); // B
+  if(m & 0x04) drawVSeg(x + segThick + segLen, y + segThick*2 + segLen, segLen, segThick, color); // C
+  if(m & 0x08) drawHSeg(x + segThick, y + segThick*2 + segLen*2, segLen, segThick, color); // D
+  if(m & 0x10) drawVSeg(x, y + segThick*2 + segLen, segLen, segThick, color); // E
+  if(m & 0x20) drawVSeg(x, y + segThick, segLen, segThick, color); // F
+  if(m & 0x40) drawHSeg(x + segThick, y + segThick + segLen, segLen, segThick, color); // G
+}
+
+static void draw7SegColon(int x, int y, uint16_t color)
+{
+  static const int segLen = 40;
+  static const int segThick = 10;
+  int y1 = y + segThick + segLen/2 - segThick/2;
+  int y2 = y + segThick*2 + segLen + segLen/2 - segThick/2;
+  spr.fillRect(x, y1, segThick, segThick, color);
+  spr.fillRect(x, y2, segThick, segThick, color);
+}
+
+static void draw7SegTime(const char *t, int cx, int cy, uint16_t color)
+{
+  static const int segLen = 40;
+  static const int segThick = 10;
+  static const int digitWidth = segLen + segThick * 2;
+  static const int colonWidth = segThick;
+  static const int gap = segThick;
+  static const int digitHeight = segThick * 3 + segLen * 2;
+
+  int total = 0;
+  size_t len = strlen(t);
+  for(size_t i=0;i<len;i++)
+  {
+    total += (t[i]==':') ? colonWidth : digitWidth;
+    if(i+1<len) total += gap;
+  }
+
+  int x = cx - total/2;
+  int y = cy - digitHeight/2;
+
+  for(size_t i=0;i<len;i++)
+  {
+    char c = t[i];
+    if(c == ':')
+    {
+      draw7SegColon(x, y, color);
+      x += colonWidth + gap;
+    }
+    else if(isdigit((int)c))
+    {
+      draw7SegDigit(c, x, y, color);
+      x += digitWidth + gap;
+    }
+  }
+}
+
 //
 // Draw standby clock screen
 //
@@ -470,19 +563,14 @@ void drawStandbyClock()
   const char *clk = clockGet();
   if(!clk) return;
 
-  // Clear screen and prepare font
+  // Clear screen and draw time
   spr.fillSprite(TH.bg);
-  spr.setTextDatum(MC_DATUM);
-  spr.setTextColor(TH.text, TH.bg);
-  spr.setFreeFont(&SevenSeg_32);
-
-  // Draw time centered on the display
-  spr.drawString(clk, 160, 85);
+  draw7SegTime(clk, spr.width()/2, spr.height()/2, TH.text);
 
   // Show timer indicators if timers are active
-  spr.setFreeFont(NULL);
   spr.setTextFont(2);
   spr.setTextDatum(TL_DATUM);
+  spr.setTextColor(TH.text, TH.bg);
   if(timer1Active()) spr.drawString("T1", 4, 4);
   if(timer2Active()) spr.drawString("T2", 292, 4);
 
