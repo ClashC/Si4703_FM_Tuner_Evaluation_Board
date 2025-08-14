@@ -46,8 +46,7 @@
 #define CMD_LOADEIBI 0x2F00      // |
 #define CMD_BLEMODE 0x3000       // |
 #define CMD_WIFIMODE 0x3100      // |
-#define CMD_ABOUT 0x3200         // |
-#define CMD_STANDBY_CLOCK 0x3300 //-+
+#define CMD_ABOUT 0x3200         //-+
 
 // UI Layouts
 #define UI_DEFAULT 0

@@ -160,6 +160,11 @@ bool sleepOn(int x)
     else
     {
       ledcWrite(PIN_LCD_BL, standbyBrt);
+      if(sleepModeIdx == SLEEP_CLOCK)
+      {
+        drawStandbyClock();
+        muteOn(true);
+      }
     }
 
     // Wait till the button is released to prevent immediate wakeup
@@ -211,6 +216,8 @@ bool sleepOn(int x)
   }
   else if((x==0) && sleep_on)
   {
+    if(sleepModeIdx == SLEEP_CLOCK)
+      muteOn(false);
     sleep_on = false;
     tft.writecommand(ST7789_SLPOUT);
     delay(120);
