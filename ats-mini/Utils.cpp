@@ -346,6 +346,16 @@ void wakeTimerClear(WakeTimer *timer)
   timer->active = false;
 }
 
+//
+// Reactivate timer if repeating is supported
+// (placeholder for future recurring alarm implementation)
+static void wakeTimerMaybeRepeat(WakeTimer *timer)
+{
+  // Currently timers are one-shot; this is where we'd re-enable the
+  // timer for the next day if recurring alarms are added.
+  (void)timer;
+}
+
 bool checkWakeTimers()
 {
   uint8_t hours, minutes;
@@ -357,28 +367,28 @@ bool checkWakeTimers()
   {
     timer1.active = false;
     result = true;
+    wakeTimerMaybeRepeat(&timer1);
   }
 
   if(timer2.active && timer2.hours == hours && timer2.minutes == minutes)
   {
     timer2.active = false;
     result = true;
+    wakeTimerMaybeRepeat(&timer2);
   }
 
   return(result);
 }
 
 //
-// Placeholder timer state functions
-//
 bool timer1Active()
 {
-  return(false);
+  return(timer1.active);
 }
 
 bool timer2Active()
 {
-  return(false);
+  return(timer2.active);
 }
 
 //
