@@ -48,6 +48,8 @@
 #define CMD_BLEMODE 0x3100       // |
 #define CMD_WIFIMODE 0x3200      // |
 #define CMD_ALARMSEL 0x3240      // |
+#define CMD_TIMER1 0x3250        // |
+#define CMD_TIMER2 0x3260        // |
 #define CMD_ABOUT 0x3300         //-+
 
 // UI Layouts

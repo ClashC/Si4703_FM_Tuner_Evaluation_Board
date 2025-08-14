@@ -128,6 +128,8 @@ static const char *menu[] =
 #define MENU_ABOUT 17
 #define MENU_BLEMODE 18
 #define MENU_ALARMSEL 19
+#define MENU_TIMER1 20
+#define MENU_TIMER2 21
 
 int8_t settingsIdx = MENU_BRIGHTNESS;
 
@@ -153,6 +155,8 @@ static const char *settings[] =
         "About",
         "BLE Mode",
         "Alarm",
+        "Alarm 1 Time",
+        "Alarm 2 Time",
 };
 
 //
@@ -699,6 +703,84 @@ static void clickSetTime(bool shortPress) {
   }
 }
 
+static void doTimer1Time(int dir) {
+  if (editTime) {
+    if (timePos == 0)
+      timeHours = clamp_range(timeHours, dir, 0, 23);
+    else
+      timeMinutes = clamp_range(timeMinutes, dir, 0, 59);
+  }
+}
+
+static void clickTimer1Time(bool shortPress) {
+  if (!editTime) {
+    if (shortPress) {
+      timeHours = timer1.hours;
+      timeMinutes = timer1.minutes;
+      timePos = 0;
+      editTime = true;
+    } else {
+      currentCmd = CMD_NONE;
+    }
+    return;
+  }
+
+  if (shortPress) {
+    if (timePos == 0)
+      timePos = 1;
+    else {
+      wakeTimerSet(&timer1, timeHours, timeMinutes);
+      prefsRequestSave(SAVE_SETTINGS);
+      editTime = false;
+      currentCmd = CMD_NONE;
+    }
+  } else {
+    wakeTimerClear(&timer1);
+    prefsRequestSave(SAVE_SETTINGS);
+    editTime = false;
+    currentCmd = CMD_NONE;
+  }
+}
+
+static void doTimer2Time(int dir) {
+  if (editTime) {
+    if (timePos == 0)
+      timeHours = clamp_range(timeHours, dir, 0, 23);
+    else
+      timeMinutes = clamp_range(timeMinutes, dir, 0, 59);
+  }
+}
+
+static void clickTimer2Time(bool shortPress) {
+  if (!editTime) {
+    if (shortPress) {
+      timeHours = timer2.hours;
+      timeMinutes = timer2.minutes;
+      timePos = 0;
+      editTime = true;
+    } else {
+      currentCmd = CMD_NONE;
+    }
+    return;
+  }
+
+  if (shortPress) {
+    if (timePos == 0)
+      timePos = 1;
+    else {
+      wakeTimerSet(&timer2, timeHours, timeMinutes);
+      prefsRequestSave(SAVE_SETTINGS);
+      editTime = false;
+      currentCmd = CMD_NONE;
+    }
+  } else {
+    wakeTimerClear(&timer2);
+    prefsRequestSave(SAVE_SETTINGS);
+    editTime = false;
+    currentCmd = CMD_NONE;
+  }
+}
+
 static void doAlarmSel(int dir) {
   alarmSelIdx = wrap_range(alarmSelIdx, dir, 0, LAST_ITEM(alarmSelDesc));
 }
@@ -1021,6 +1103,12 @@ static void clickSettings(int cmd, bool shortPress) {
     currentCmd = CMD_ALARMSEL;
     alarmSelIdx = (timer1.active ? 1 : 0) | (timer2.active ? 2 : 0);
     break;
+  case MENU_TIMER1:
+    currentCmd = CMD_TIMER1;
+    break;
+  case MENU_TIMER2:
+    currentCmd = CMD_TIMER2;
+    break;
   case MENU_WIFIMODE:
     currentCmd = CMD_WIFIMODE;
     break;
@@ -1124,6 +1212,12 @@ bool doSideBar(uint16_t cmd, int dir) {
   case CMD_ALARMSEL:
     doAlarmSel(scrollDirection * dir);
     break;
+  case CMD_TIMER1:
+    doTimer1Time(scrollDirection * dir);
+    break;
+  case CMD_TIMER2:
+    doTimer2Time(scrollDirection * dir);
+    break;
   case CMD_ZOOM:
     doZoom(dir);
     break;
@@ -1169,6 +1263,12 @@ bool clickHandler(uint16_t cmd, bool shortPress) {
     break;
   case CMD_ALARMSEL:
     clickAlarmSel(shortPress);
+    break;
+  case CMD_TIMER1:
+    clickTimer1Time(shortPress);
+    break;
+  case CMD_TIMER2:
+    clickTimer2Time(shortPress);
     break;
   case CMD_VOLUME:
     clickVolume(shortPress);
@@ -1471,6 +1571,52 @@ static void drawSetTime(int x, int y, int sx) {
     if (!clockGetHM(&h, &m))
       h = m = 0;
   }
+
+  spr.setTextDatum(MR_DATUM);
+  spr.setTextColor(editTime && timePos == 0 ? TH.menu_hl_text : TH.menu_param,
+                   editTime && timePos == 0 ? TH.menu_hl_bg : TH.menu_bg);
+  spr.drawNumber(h, cx - 8, 60 + y, 4);
+
+  spr.setTextDatum(MC_DATUM);
+  spr.setTextColor(TH.menu_param, TH.menu_bg);
+  spr.drawString(":", cx, 60 + y, 4);
+
+  spr.setTextDatum(ML_DATUM);
+  spr.setTextColor(editTime && timePos == 1 ? TH.menu_hl_text : TH.menu_param,
+                   editTime && timePos == 1 ? TH.menu_hl_bg : TH.menu_bg);
+  spr.drawNumber(m, cx + 8, 60 + y, 4);
+}
+
+static void drawTimer1Time(int x, int y, int sx) {
+  drawCommon(settings[MENU_TIMER1], x, y, sx, true);
+  spr.setTextDatum(MC_DATUM);
+
+  int cx = 40 + x + (sx / 2);
+  uint8_t h = editTime ? timeHours : timer1.hours;
+  uint8_t m = editTime ? timeMinutes : timer1.minutes;
+
+  spr.setTextDatum(MR_DATUM);
+  spr.setTextColor(editTime && timePos == 0 ? TH.menu_hl_text : TH.menu_param,
+                   editTime && timePos == 0 ? TH.menu_hl_bg : TH.menu_bg);
+  spr.drawNumber(h, cx - 8, 60 + y, 4);
+
+  spr.setTextDatum(MC_DATUM);
+  spr.setTextColor(TH.menu_param, TH.menu_bg);
+  spr.drawString(":", cx, 60 + y, 4);
+
+  spr.setTextDatum(ML_DATUM);
+  spr.setTextColor(editTime && timePos == 1 ? TH.menu_hl_text : TH.menu_param,
+                   editTime && timePos == 1 ? TH.menu_hl_bg : TH.menu_bg);
+  spr.drawNumber(m, cx + 8, 60 + y, 4);
+}
+
+static void drawTimer2Time(int x, int y, int sx) {
+  drawCommon(settings[MENU_TIMER2], x, y, sx, true);
+  spr.setTextDatum(MC_DATUM);
+
+  int cx = 40 + x + (sx / 2);
+  uint8_t h = editTime ? timeHours : timer2.hours;
+  uint8_t m = editTime ? timeMinutes : timer2.minutes;
 
   spr.setTextDatum(MR_DATUM);
   spr.setTextColor(editTime && timePos == 0 ? TH.menu_hl_text : TH.menu_param,
@@ -1944,6 +2090,12 @@ void drawSideBar(uint16_t cmd, int x, int y, int sx) {
     break;
   case CMD_ALARMSEL:
     drawAlarmSel(x, y, sx);
+    break;
+  case CMD_TIMER1:
+    drawTimer1Time(x, y, sx);
+    break;
+  case CMD_TIMER2:
+    drawTimer2Time(x, y, sx);
     break;
   case CMD_ZOOM:
     drawZoom(x, y, sx);
