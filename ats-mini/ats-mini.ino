@@ -72,7 +72,6 @@ uint8_t FmRegionIdx = 0;         // FM Region
 
 uint16_t currentBrt = 130;             // Display brightness, range = 10 to 255 in steps of 5
 uint16_t standbyBrt = 20;              // Standby display brightness
-bool standbyClockEnabled = true;       // Show clock during standby
 uint16_t currentSleep = DEFAULT_SLEEP; // Display sleep timeout, range = 0 to 255 in steps of 5
 long elapsedSleep = millis();          // Display sleep timer
 bool zoomMenu = false;                 // Display zoomed menu item
@@ -662,10 +661,10 @@ void loop() {
       standbyShown = false;
     } else {
       if (!standbyShown) {
-        if (standbyClockEnabled)
+        if (sleepModeIdx == SLEEP_CLOCK)
           drawStandbyClock();
         standbyShown = true;
-      } else if (standbyClockEnabled && clockTickTime()) {
+      } else if (sleepModeIdx == SLEEP_CLOCK && clockTickTime()) {
         drawStandbyClock();
       }
       delay(5);
@@ -696,7 +695,7 @@ void loop() {
   int ble_event = bleDoCommand(bleModeIdx);
 
   // Block encoder rotation when in the locked sleep mode
-  if (encoderCount && sleepOn() && sleepModeIdx == SLEEP_LOCKED)
+  if (encoderCount && sleepOn() && sleepModeIdx != SLEEP_UNLOCKED)
     encoderCount = 0;
 
   // Activate push and rotate mode (can span multiple loop iterations until the button is released)

@@ -126,7 +126,6 @@ static const char *menu[] =
 #define MENU_WIFIMODE 15
 #define MENU_ABOUT 16
 #define MENU_BLEMODE 17
-#define MENU_STANDBY_CLOCK 18
 
 int8_t settingsIdx = MENU_BRIGHTNESS;
 
@@ -150,7 +149,6 @@ static const char *settings[] =
         "Wi-Fi",
         "About",
         "BLE Mode",
-        "Standby Clock",
     };
 
 //
@@ -208,7 +206,7 @@ uint8_t getRDSMode() { return (rdsMode[rdsModeIdx].mode); }
 
 uint8_t sleepModeIdx = SLEEP_LOCKED;
 static const char *sleepModeDesc[] =
-    {"Locked", "Unlocked", "CPU Sleep"};
+    {"Locked", "Unlocked", "CPU Sleep", "Clock"};
 
 //
 // UTC Offset Menu
@@ -610,17 +608,13 @@ void doStandbyBrt(int dir) {
     ledcWrite(PIN_LCD_BL, standbyBrt);
 }
 
-static void doStandbyClock(int dir) {
-  standbyClockEnabled = !standbyClockEnabled;
-  prefsRequestSave(SAVE_SETTINGS);
-}
-
 static void doSleep(int dir) {
   currentSleep = clamp_range(currentSleep, 5 * dir, 0, 255);
 }
 
 static void doSleepMode(int dir) {
   sleepModeIdx = wrap_range(sleepModeIdx, dir, 0, LAST_ITEM(sleepModeDesc));
+  prefsRequestSave(SAVE_SETTINGS);
 }
 
 static void doBleMode(int dir) {
@@ -638,13 +632,6 @@ static void clickWiFiMode(uint8_t mode, bool shortPress) {
   netInit(mode);
 }
 
-static void clickStandbyClock(bool shortPress) {
-  if (shortPress) {
-    standbyClockEnabled = !standbyClockEnabled;
-    prefsRequestSave(SAVE_SETTINGS);
-  } else
-    currentCmd = CMD_NONE;
-}
 
 static void doClockSource(int dir) {
   uint8_t oldSource = clockSource;
@@ -1013,9 +1000,6 @@ static void clickSettings(int cmd, bool shortPress) {
   case MENU_SETTIME:
     currentCmd = CMD_SETTIME;
     break;
-  case MENU_STANDBY_CLOCK:
-    currentCmd = CMD_STANDBY_CLOCK;
-    break;
   case MENU_FM_REGION:
     // Only in FM mode
     if (currentMode == FM)
@@ -1110,9 +1094,6 @@ bool doSideBar(uint16_t cmd, int dir) {
   case CMD_SCROLL:
     doScrollDir(dir);
     break;
-  case CMD_STANDBY_CLOCK:
-    doStandbyClock(dir);
-    break;
   case CMD_UTCOFFSET:
     doUTCOffset(scrollDirection * dir);
     break;
@@ -1164,9 +1145,6 @@ bool clickHandler(uint16_t cmd, bool shortPress) {
     break;
   case CMD_SETTIME:
     clickSetTime(shortPress);
-    break;
-  case CMD_STANDBY_CLOCK:
-    clickStandbyClock(shortPress);
     break;
   case CMD_FREQ:
     return (clickFreq(shortPress));
@@ -1748,15 +1726,6 @@ static void drawScrollDir(int x, int y, int sx) {
     spr.fillTriangle(39 + x + (sx / 2) - 5, 85 + y, 39 + x + (sx / 2) + 5, 85 + y, 39 + x + (sx / 2), 85 + y + 5, TH.menu_param);
 }
 
-static void drawStandbyClockMenu(int x, int y, int sx) {
-  drawCommon(settings[MENU_STANDBY_CLOCK], x, y, sx);
-  drawZoomedMenu(settings[MENU_STANDBY_CLOCK]);
-  spr.setTextDatum(MC_DATUM);
-
-  spr.setTextColor(TH.menu_param, TH.menu_bg);
-  spr.drawString(standbyClockEnabled ? "On" : "Off", 40 + x + (sx / 2), 60 + y, 4);
-}
-
 static void drawInfo(int x, int y, int sx) {
   char text[16];
 
@@ -1903,9 +1872,6 @@ void drawSideBar(uint16_t cmd, int x, int y, int sx) {
     break;
   case CMD_SCROLL:
     drawScrollDir(x, y, sx);
-    break;
-  case CMD_STANDBY_CLOCK:
-    drawStandbyClockMenu(x, y, sx);
     break;
   case CMD_UTCOFFSET:
     drawUTCOffset(x, y, sx);

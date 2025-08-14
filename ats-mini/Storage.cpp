@@ -180,7 +180,6 @@ void prefsSave(uint32_t items) {
     prefs.putUChar("SleepMode", sleepModeIdx);          // Sleep mode
     prefs.putUChar("ZoomMenu", zoomMenu);               // TRUE: Zoom menu
     prefs.putBool("ScrollDir", scrollDirection < 0);    // TRUE: Reverse scroll
-    prefs.putBool("StandbyClock", standbyClockEnabled); // TRUE: Standby clock enabled
     prefs.putUChar("UTCOffset", utcOffsetIdx);          // UTC Offset
     prefs.putUChar("ClockSource", clockSource);         // Clock source
     prefs.putUChar("Squelch", currentSquelch);          // Squelch
@@ -257,7 +256,6 @@ bool prefsLoad(uint32_t items) {
     sleepModeIdx = prefs.getUChar("SleepMode", sleepModeIdx);                   // Sleep mode
     zoomMenu = prefs.getUChar("ZoomMenu", zoomMenu);                            // TRUE: Zoom menu
     scrollDirection = prefs.getBool("ScrollDir", scrollDirection < 0) ? -1 : 1; // TRUE: Reverse scroll
-    standbyClockEnabled = prefs.getBool("StandbyClock", standbyClockEnabled);   // TRUE: Standby clock enabled
     utcOffsetIdx = prefs.getUChar("UTCOffset", utcOffsetIdx);                   // UTC Offset
     clockSource = prefs.getUChar("ClockSource", clockSource);                   // Clock source
     currentSquelch = prefs.getUChar("Squelch", currentSquelch);                 // Squelch

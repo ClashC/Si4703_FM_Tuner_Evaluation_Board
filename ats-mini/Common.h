@@ -37,6 +37,7 @@
 #define SLEEP_LOCKED 0   // Lock the encoder
 #define SLEEP_UNLOCKED 1 // Do not lock the encoder
 #define SLEEP_LIGHT 2    // ESP32 light sleep
+#define SLEEP_CLOCK 3    // Standby clock
 
 // SI4732/5 PINs
 #define PIN_POWER_ON 15  // GPIO15   External LDO regulator enable (1 = Enable)
@@ -155,7 +156,6 @@ extern uint8_t currentMode;
 extern uint16_t currentCmd;
 extern uint16_t currentBrt;
 extern uint16_t standbyBrt;
-extern bool standbyClockEnabled;
 extern uint16_t currentSleep;
 extern uint8_t sleepModeIdx;
 extern bool zoomMenu;

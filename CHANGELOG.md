@@ -4,6 +4,16 @@ The user manual is available at <https://esp32-si4732.github.io/ats-mini/manual.
 
 <!-- towncrier release notes start -->
 
+## Unreleased
+
+### Added
+
+- Dedicated clock sleep mode that mutes audio and displays the time during standby.
+
+### Removed
+
+- Standby Clock setting in favor of the new clock sleep mode.
+
 ## 2.30 (2025-08-07)
 
 
