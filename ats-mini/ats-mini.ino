@@ -70,8 +70,8 @@ uint8_t currentSquelch = 0;      // Squelch, range = 0 (disabled) - 127
 bool squelchCutoff = false;      // True if the Squelch cutoff is in effect
 uint8_t FmRegionIdx = 0;         // FM Region
 
-uint16_t currentBrt = 130;             // Display brightness, range = 10 to 255 in steps of 5
-uint16_t standbyBrt = 20;              // Standby display brightness
+uint16_t currentBrt = 130; // Display brightness, range = 10 to 255 in steps of 5
+uint16_t standbyBrt = 20;  // Standby display brightness
 const uint16_t standbyColors[16] = {
     TFT_BLACK, TFT_NAVY, TFT_DARKGREEN, TFT_DARKCYAN,
     TFT_MAROON, TFT_PURPLE, TFT_OLIVE, TFT_LIGHTGREY,
@@ -799,14 +799,14 @@ void loop() {
           needRedraw = true;
         } else if (sleepModeIdx == SLEEP_UNLOCKED) {
           // Allow to adjust the volume in sleep mode
-          if (pb1st.wasShortPressed && currentCmd == CMD_NONE)
+          if ((pb1st.wasShortPressed || pb1st.wasClicked) && currentCmd == CMD_NONE)
             currentCmd = CMD_VOLUME;
           else if (currentCmd == CMD_VOLUME)
-            clickHandler(currentCmd, pb1st.wasShortPressed);
+            clickHandler(currentCmd, (pb1st.wasShortPressed || pb1st.wasClicked));
 
           needRedraw = true;
         }
-      } else if (clickHandler(currentCmd, pb1st.wasShortPressed)) {
+      } else if (clickHandler(currentCmd, (pb1st.wasShortPressed || pb1st.wasClicked))) {
         // Command handled, redraw screen
         needRedraw = true;
 
@@ -816,7 +816,7 @@ void loop() {
         // Deactivate modal mode
         currentCmd = CMD_NONE;
         needRedraw = true;
-      } else if (pb1st.wasShortPressed) {
+      } else if ((pb1st.wasShortPressed || pb1st.wasClicked)) {
         // Volume shortcut (only active in VFO mode)
         currentCmd = CMD_VOLUME;
         needRedraw = true;
