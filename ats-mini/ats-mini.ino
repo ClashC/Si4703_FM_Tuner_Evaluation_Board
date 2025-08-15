@@ -184,12 +184,15 @@ void setup() {
   // Looks for the I2C bus address and set it.  Returns 0 if error
   int16_t si4735Addr = rx.getDeviceI2CAddress(RESET_PIN);
   if (!si4735Addr) {
-    ledcWrite(PIN_LCD_BL, 255); // Default value 255 = 100%
-    tft.setTextSize(2);
-    tft.setTextColor(TH.text_warn, TH.bg);
-    tft.println("Si4732 not detected");
-    while (1)
-      ;
+     si4735Addr = rx.getDeviceI2CAddress(11); //2.Radio anderer Reset-PIN
+      if (!si4735Addr) {
+        ledcWrite(PIN_LCD_BL, 255); // Default value 255 = 100%
+        tft.setTextSize(2);
+        tft.setTextColor(TH.text_warn, TH.bg);
+        tft.println("Si4732 not detected");
+        while (1)
+        ;
+      }
   }
 
   rx.setup(RESET_PIN, MW_BAND_TYPE);
