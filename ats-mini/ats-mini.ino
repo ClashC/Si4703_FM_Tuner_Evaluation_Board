@@ -31,6 +31,9 @@
 // CONSTANTS AND VARIABLES
 // =================================
 
+const uint8_t RESET_PINS[] = {RESET_PIN, 11};
+const uint8_t NUM_RESET_PINS = sizeof(RESET_PINS) / sizeof(RESET_PINS[0]);
+
 int8_t agcIdx = 0;
 uint8_t disableAgc = 0;
 int8_t agcNdx = 0;
@@ -70,8 +73,8 @@ uint8_t currentSquelch = 0;      // Squelch, range = 0 (disabled) - 127
 bool squelchCutoff = false;      // True if the Squelch cutoff is in effect
 uint8_t FmRegionIdx = 0;         // FM Region
 
-uint16_t currentBrt = 130;             // Display brightness, range = 10 to 255 in steps of 5
-uint16_t standbyBrt = 20;              // Standby display brightness
+uint16_t currentBrt = 130; // Display brightness, range = 10 to 255 in steps of 5
+uint16_t standbyBrt = 20;  // Standby display brightness
 const uint16_t standbyColors[16] = {
     TFT_BLACK, TFT_NAVY, TFT_DARKGREEN, TFT_DARKCYAN,
     TFT_MAROON, TFT_PURPLE, TFT_OLIVE, TFT_LIGHTGREY,
@@ -181,25 +184,33 @@ void setup() {
   // If the SI4732 is not detected, then halt with no further processing
   rx.setI2CFastModeCustom(100000);
 
-  // Looks for the I2C bus address and set it.  Returns 0 if error
-  int16_t si4735Addr = rx.getDeviceI2CAddress(RESET_PIN);
+  // Look for the I2C bus address using all defined reset pins
+  int16_t si4735Addr = 0;
+  for (uint8_t i = 0; i < NUM_RESET_PINS; i++) {
+    si4735Addr = rx.getDeviceI2CAddress(RESET_PINS[i]);
+    if (si4735Addr) {
+      rx.setup(RESET_PINS[i], MW_BAND_TYPE);
+      break;
+    }
+  }
   if (!si4735Addr) {
-     si4735Addr = rx.getDeviceI2CAddress(11); //2.Radio anderer Reset-PIN
-      if (!si4735Addr) {
-        ledcWrite(PIN_LCD_BL, 255); // Default value 255 = 100%
-        tft.setTextSize(2);
-        tft.setTextColor(TH.text_warn, TH.bg);
-        tft.println("Si4732 not detected");
-        while (1)
-        ;
-      }
+    ledcWrite(PIN_LCD_BL, 255); // Default value 255 = 100%
+    tft.setTextSize(2);
+    tft.setTextColor(TH.text_warn, TH.bg);
+    tft.print("Si4732 not detected on pins ");
+    tft.print(RESET_PINS[0]);
+    for (uint8_t i = 1; i < NUM_RESET_PINS; i++) {
+      tft.print(", ");
+      tft.print(RESET_PINS[i]);
+    }
+    while (1)
+      ;
   }
 
-  rx.setup(RESET_PIN, MW_BAND_TYPE);
-  // Comment the line above and uncomment the three lines below if you are using external ref clock (active crystal or signal generator)
+  // Uncomment the three lines below if you are using external ref clock (active crystal or signal generator)
   // rx.setRefClock(32768);
   // rx.setRefClockPrescaler(1);   // will work with 32768
-  // rx.setup(RESET_PIN, 0, MW_BAND_TYPE, SI473X_ANALOG_AUDIO, XOSCEN_RCLK);
+  // rx.setup(RESET_PINS[0], 0, MW_BAND_TYPE, SI473X_ANALOG_AUDIO, XOSCEN_RCLK);
 
   // Attached pin to allows SI4732 library to mute audio as required to minimise loud clicks
   rx.setAudioMuteMcuPin(AUDIO_MUTE);
