@@ -894,6 +894,7 @@ void loop() {
 
   if (checkWakeTimers()) {
     sleepOn(false);
+    muteOn(false);
     rx.setVolume(volume);
     currentTime = millis();
     elapsedSleep = elapsedCommand = currentTime;
