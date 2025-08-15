@@ -673,8 +673,17 @@ void loop() {
       } else if (sleepModeIdx == SLEEP_CLOCK && clockTickTime()) {
         drawStandbyClock();
       }
-      delay(5);
-      return;
+      if (checkWakeTimers()) {
+        sleepOn(false);
+        muteOn(false);
+        rx.setVolume(volume);
+        currentTime = millis();
+        elapsedSleep = elapsedCommand = currentTime;
+        needRedraw = true;
+      } else {
+        delay(5);
+        return;
+      }
     }
   } else if (standbyShown) {
     ledcWrite(PIN_LCD_BL, currentBrt);
@@ -891,15 +900,6 @@ void loop() {
 
   // Run clock
   needRedraw |= clockTickTime();
-
-  if (checkWakeTimers()) {
-    sleepOn(false);
-    muteOn(false);
-    rx.setVolume(volume);
-    currentTime = millis();
-    elapsedSleep = elapsedCommand = currentTime;
-    needRedraw = true;
-  }
 
   // Periodically refresh the main screen
   // This covers the case where there is nothing else triggering a refresh
