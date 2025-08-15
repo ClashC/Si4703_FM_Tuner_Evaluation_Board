@@ -360,7 +360,11 @@ bool checkWakeTimers()
 {
   uint8_t hours, minutes;
   if(!clockGetHM(&hours, &minutes)) return(false);
-
+  int t = (int)hours * 60 + minutes + getCurrentUTCOffset() * 15;
+  t %= 24 * 60;
+  if(t < 0) t += 24 * 60;
+  hours   = t / 60;
+  minutes = t % 60;
   bool result = false;
 
   if(timer1.active && timer1.hours == hours && timer1.minutes == minutes)
