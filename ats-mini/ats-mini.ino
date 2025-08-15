@@ -662,7 +662,7 @@ void loop() {
 
   static bool standbyShown = false;
   if (sleepOn()) {
-    if (pb1st.isLongPressed) {
+    if (pb1st.wasShortPressed || pb1st.wasClicked || pb1st.isLongPressed) {
       sleepOn(false);
       standbyShown = false;
     } else {
