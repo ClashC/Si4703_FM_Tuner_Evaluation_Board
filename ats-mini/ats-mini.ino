@@ -679,6 +679,9 @@ void loop() {
     if (pb1st.wasShortPressed || pb1st.wasClicked || pb1st.isLongPressed) {
       sleepOn(false);
       standbyShown = false;
+      pb1st = {false, false, false, false}; // Klick ignorieren
+      needRedraw = true;                    // Hauptanzeige neu zeichnen
+      return;                               // restliche Verarbeitung überspringen
     } else {
       if (!standbyShown) {
         if (sleepModeIdx == SLEEP_CLOCK)
